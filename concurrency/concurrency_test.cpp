@@ -1,3 +1,4 @@
+#include <atomic>
 #include <iostream>
 #include <cassert>
 #include <vector>
@@ -294,6 +295,75 @@ void TestWriteWriteConflict() {
 }
 
 // ============================================================================
+// Milestone 5: Threads Competing for One Row
+// ============================================================================
+void TestConcurrentWritersSameRow() {
+    std::cout << "\n=== [Milestone 5] Threads Competing for One Row ===" << std::endl;
+    const std::string db_name = "test_mvcc_race.db";
+    CleanUpDb(db_name);
+
+    // The pool holds every page, so no thread triggers disk I/O.
+    auto disk_manager = std::make_unique<AsyncDiskManager>(db_name);
+    auto replacer = std::make_unique<LRUKReplacer>(500);
+    auto bpm = std::make_unique<BufferPoolManager>(500, disk_manager.get(), replacer.get());
+    auto table_heap = std::make_unique<TableHeap>(bpm.get());
+    TransactionManager txn_mgr;
+    MVCCTableHeap mvcc_heap(table_heap.get(), &txn_mgr);
+
+    const int NUM_THREADS = 8;
+    const int ROUNDS = 1000;
+    int bad_rounds = 0;
+
+    for (int round = 0; round < ROUNDS; ++round) {
+        Transaction *seed = txn_mgr.Begin();
+        RID rid;
+        assert(mvcc_heap.Insert(seed, UserRow(round, "seed", 0.0), &rid));
+        txn_mgr.Commit(seed);
+
+        // Even threads update the row and odd threads delete it.
+        std::vector<Transaction *> txns;
+        for (int t = 0; t < NUM_THREADS; ++t) txns.push_back(txn_mgr.Begin());
+        std::atomic<int> ready{0};
+        std::atomic<int> winners{0};
+        std::vector<std::thread> threads;
+        for (int t = 0; t < NUM_THREADS; ++t) {
+            threads.emplace_back([&, t]() {
+                ready++;
+                while (ready.load() < NUM_THREADS) std::this_thread::yield();
+                RID new_rid;
+                bool ok = (t % 2 == 0)
+                    ? mvcc_heap.Update(txns[t], rid, UserRow(round, "new", t), &new_rid)
+                    : mvcc_heap.Delete(txns[t], rid);
+                if (ok) winners++;
+            });
+        }
+        for (auto &th : threads) th.join();
+        for (auto *txn : txns) txn_mgr.Abort(txn);
+        if (winners.load() != 1) bad_rounds++;
+    }
+
+    std::cout << "  • Rounds without exactly one winner: " << bad_rounds << " of " << ROUNDS << std::endl;
+    assert(bad_rounds == 0 && "Exactly one writer must win each round!");
+
+    // An aborted claim can be taken over, but the same transaction cannot
+    // replace one version twice.
+    Transaction *seed = txn_mgr.Begin();
+    RID rid, new_rid;
+    assert(mvcc_heap.Insert(seed, UserRow(1, "seed", 0.0), &rid));
+    txn_mgr.Commit(seed);
+    Transaction *aborted = txn_mgr.Begin();
+    assert(mvcc_heap.Delete(aborted, rid));
+    txn_mgr.Abort(aborted);
+    Transaction *writer = txn_mgr.Begin();
+    assert(mvcc_heap.Update(writer, rid, UserRow(1, "new", 1.0), &new_rid));
+    assert(!mvcc_heap.Update(writer, rid, UserRow(1, "again", 2.0), &new_rid));
+    txn_mgr.Commit(writer);
+
+    CleanUpDb(db_name);
+    std::cout << "  ✓ Milestone 5 (Threads Competing for One Row) passed!" << std::endl;
+}
+
+// ============================================================================
 // Main Dispatcher
 // ============================================================================
 int main(int argc, char **argv) {
@@ -313,6 +383,7 @@ int main(int argc, char **argv) {
     if (test_num == 0 || test_num == 2) TestSnapshotVisibilityMatrix();
     if (test_num == 0 || test_num == 3) TestNonBlockingReadsConcurrentWriters();
     if (test_num == 0 || test_num == 4) TestWriteWriteConflict();
+    if (test_num == 0 || test_num == 5) TestConcurrentWritersSameRow();
 
     std::cout << "\n=================================================================" << std::endl;
     std::cout << "ALL CONCURRENCY TESTS COMPLETED!" << std::endl;

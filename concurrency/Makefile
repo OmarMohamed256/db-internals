@@ -15,7 +15,7 @@ HDRS     := $(wildcard *.h) $(wildcard ../storage/*.h) $(wildcard ../execution/*
 SRCS     := concurrency_test.cpp $(STORAGE_SRCS) $(BPM_SRCS)
 TARGET   := concurrency_test
 
-.PHONY: all clean test test1 test2 test3 test4
+.PHONY: all clean test test1 test2 test3 test4 test5
 
 all: $(TARGET)
 
@@ -36,6 +36,9 @@ test3: $(TARGET)
 
 test4: $(TARGET)
 	./$(TARGET) 4
+
+test5: $(TARGET)
+	./$(TARGET) 5
 
 clean:
 	rm -f $(TARGET) *.db

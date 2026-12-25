@@ -1,11 +1,15 @@
 #pragma once
 
+#include "../storage/page_guard.h"
 #include "../storage/rid.h"
 #include "../storage/table_heap.h"
+#include "../storage/table_page.h"
 #include "../storage/user_row.h"
 #include "snapshot.h"
 #include "transaction.h"
 #include "transaction_manager.h"
+#include "../storage/page_guard.h"
+#include "../storage/table_page.h"
 
 /**
  * MVCCTableHeap coordinates multi-version reads, inserts, updates, and deletes
@@ -45,33 +49,19 @@ public:
   }
 
   /**
-   * Updates an existing tuple version.
-   * Detects write-write conflicts: if old_row.xmax != 0 and active, returns
-   * false. Marks old_row.xmax = txn->GetTxnId(), and inserts new version with
-   * xmin = txn->GetTxnId().
+   * Updates a tuple by claiming the old version (setting its xmax) and
+   * inserting a new version with xmin = txn->GetTxnId().
+   * Returns false on a write-write conflict. If the insert fails after the
+   * claim, it also returns false; the caller must abort txn, which releases
+   * the claim.
    */
   bool Update(Transaction *txn, const RID &old_rid, const UserRow &new_row,
               RID *out_new_rid) {
-    if (txn == nullptr || txn->GetState() != TxnState::IN_PROGRESS) {
+    if (!ClaimVersion(txn, old_rid)) {
       return false;
     }
-    UserRow old_row;
-    if (!table_heap_->GetTuple(old_rid, &old_row)) {
-      return false;
-    }
-
-    // 1. Conflict Check:
-    if (old_row.xmax != 0) {
-      if (old_row.xmax != txn->GetTxnId() &&
-          txn_mgr_->GetTxnState(old_row.xmax) != TxnState::ABORTED) {
-        return false; // Active concurrent modifier -> Conflict!
-      }
-    }
-
-    // 2. Perform out-of-place update (NOT in an else block):
-    old_row.xmax = txn->GetTxnId();
-    table_heap_->UpdateTuple(old_row, old_rid);
-
+    // The page latch is released by now. InsertTuple takes the heap lock and
+    // then a page latch, so holding one here could deadlock.
     UserRow new_version = new_row;
     new_version.xmin = txn->GetTxnId();
     new_version.xmax = 0;
@@ -80,27 +70,44 @@ public:
   }
 
   /**
-   * Logically deletes a tuple version under txn.
-   * Detects write-write conflicts, and sets row.xmax = txn->GetTxnId().
+   * Logically deletes a tuple version by setting its xmax.
+   * Returns false on a write-write conflict.
    */
   bool Delete(Transaction *txn, const RID &rid) {
-    UserRow row;
-    table_heap_->GetTuple(rid, &row);
-    if (row.xmax != 0) {
-      if (row.xmax != txn->GetTxnId() &&
-          txn_mgr_->GetTxnState(row.xmax) != TxnState::ABORTED) {
-        //  Another concurrent transaction has modified or deleted this row!
-        return false;
-      }
-    }
-    row.xmax = txn->GetTxnId();
-    return table_heap_->UpdateTuple(row, rid);
+    return ClaimVersion(txn, rid);
   }
 
   inline TableHeap *GetTableHeap() { return table_heap_; }
   inline TransactionManager *GetTransactionManager() { return txn_mgr_; }
 
 private:
+  /**
+   * Sets xmax on a version if no other live transaction has claimed it.
+   * The check and the write happen under one page write latch, so only one of
+   * several competing transactions can succeed. A version already claimed by
+   * txn itself is rejected too: it has been replaced or deleted.
+   */
+  bool ClaimVersion(Transaction *txn, const RID &rid) {
+    if (txn == nullptr || txn->GetState() != TxnState::IN_PROGRESS) {
+      return false;
+    }
+    WritePageGuard guard = FetchPageWrite(table_heap_->GetBPM(), rid.page_id);
+    if (!guard.IsValid()) {
+      return false;
+    }
+    auto *page = guard.AsMut<TablePage>();
+    UserRow row;
+    if (!page->GetTuple(rid.slot_num, &row)) {
+      return false;
+    }
+    if (row.xmax != 0 &&
+        txn_mgr_->GetTxnState(row.xmax) != TxnState::ABORTED) {
+      return false;
+    }
+    row.xmax = txn->GetTxnId();
+    return page->UpdateTuple(rid.slot_num, row);
+  }
+
   TableHeap *table_heap_{nullptr};
   TransactionManager *txn_mgr_{nullptr};
 };

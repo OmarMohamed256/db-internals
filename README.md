@@ -23,7 +23,7 @@ Each item is covered by a test in `make test-all` unless noted.
 - **Optimizer** (`optimizer/`): cost-based choice between sequential and index scan,
   filter pushdown below a join, and left-deep join ordering by dynamic programming.
 - **MVCC** (`concurrency/`): `xmin`/`xmax` row versions, snapshot visibility rules,
-  and rejection of a second update to a row that another transaction changed.
+  and write conflict detection: when 8 threads change the same row, one succeeds.
 - **Recovery** (`recovery/`): binary write-ahead log, group commit, checkpoint
   records, and ARIES-style analysis, redo and undo. Tests drop all in-memory state
   without flushing pages, then recover from the log.
@@ -46,8 +46,8 @@ Each item is covered by a test in `make test-all` unless noted.
 - Concurrent B+ tree writes are not safe. Concurrent deletes crash, because merges
   and borrowing change sibling pages without latching them. The reader/writer test
   avoids this by putting one lock around the whole tree.
-- MVCC tests are single-threaded. The update conflict check and the write are
-  separate steps, so two threads updating the same row can both succeed.
+- MVCC is tested with threads competing to change one row. Snapshot reads are only
+  tested on a single thread.
 - The `io_uring` ring has no lock, so concurrent cache misses are not safe.
 
 **Recovery**
