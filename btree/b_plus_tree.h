@@ -67,7 +67,7 @@ public:
    * Point query: Search for a single key.
    */
   bool GetValue(const KeyType &key, std::vector<ValueType> *result,
-                Context *ctx = nullptr) {
+                Context * /*ctx*/ = nullptr) {
     if (IsEmpty()) {
       return false;
     }

@@ -63,7 +63,8 @@ struct JoinedUserOrderRow {
           user_balance(user.balance),
           order_id(order.order_id),
           order_amount(order.amount) {
-        std::strncpy(user_name, user.name, sizeof(user_name) - 1);
+        static_assert(sizeof(user_name) == sizeof(user.name), "name buffers must match");
+        std::memcpy(user_name, user.name, sizeof(user_name));
         user_name[sizeof(user_name) - 1] = '\0';
     }
 
