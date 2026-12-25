@@ -443,8 +443,8 @@ void TestMilestone7ConcurrentReaders() {
 
     assert(all_passed.load());
     assert(total_queries.load() == NUM_THREADS * QUERIES_PER_THREAD);
-    std::cout << "-> Milestone 7 Passed: 16 concurrent reader threads executed " 
-              << total_queries.load() << " point lookups with 0 races or data corruptions!" << std::endl;
+    std::cout << "-> Milestone 7 Passed: " << NUM_THREADS << " concurrent reader threads executed "
+              << total_queries.load() << " point lookups with correct results!" << std::endl;
     CleanUpTestDb(db_file);
 }
 
