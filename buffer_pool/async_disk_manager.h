@@ -9,13 +9,13 @@
 class AsyncDiskManager {
 public:
   explicit AsyncDiskManager(const std::string &db_file, unsigned sq_depth = 128);
-  ~AsyncDiskManager() = default;
+  virtual ~AsyncDiskManager() = default;
 
   // Asynchronously writes page to disk
-  void WritePageAsync(page_id_t page_id, const char *page_data, IOCompletionCallback callback);
+  virtual void WritePageAsync(page_id_t page_id, const char *page_data, IOCompletionCallback callback);
 
   // Asynchronously reads page from disk
-  void ReadPageAsync(page_id_t page_id, char *page_data, IOCompletionCallback callback);
+  virtual void ReadPageAsync(page_id_t page_id, char *page_data, IOCompletionCallback callback);
 
   // Synchronous page allocation/deallocation metadata helpers
   page_id_t AllocatePage();

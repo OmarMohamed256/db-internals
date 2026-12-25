@@ -3,6 +3,7 @@
 #include <random>
 #include <iomanip>
 #include <memory>
+#include <cmath>
 #include <cstdio>
 #include <atomic>
 #include "buffer_pool_manager.h"
@@ -22,12 +23,12 @@ public:
     size_t GetReadCount() const { return read_count_; }
     size_t GetWriteCount() const { return write_count_; }
 
-    void ReadPageAsync(page_id_t page_id, char *page_data, IOCompletionCallback callback) {
+    void ReadPageAsync(page_id_t page_id, char *page_data, IOCompletionCallback callback) override {
         read_count_++;
         AsyncDiskManager::ReadPageAsync(page_id, page_data, std::move(callback));
     }
 
-    void WritePageAsync(page_id_t page_id, const char *page_data, IOCompletionCallback callback) {
+    void WritePageAsync(page_id_t page_id, const char *page_data, IOCompletionCallback callback) override {
         write_count_++;
         AsyncDiskManager::WritePageAsync(page_id, page_data, std::move(callback));
     }
