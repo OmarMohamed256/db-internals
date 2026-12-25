@@ -173,9 +173,9 @@ public:
   }
 
   /**
-   * Selinger Dynamic Programming (DP) Join Ordering:
-   * Finds the optimal join order and physical join operators (HashJoin vs
-   * NestedLoopJoin) for N tables using bitmask state representation.
+   * Selinger Dynamic Programming (DP) Join Ordering.
+   * Only hash joins are considered.
+   * Finds the optimal join order and physical join cost for N tables using bitmask state representation.
    *
    * State: bitmask S where bit i is 1 if tables[i] is included in the join
    * subset. Recurrence: OPT[S] = min_{S1 subset S, S2 = S \ S1} (OPT[S1] Join

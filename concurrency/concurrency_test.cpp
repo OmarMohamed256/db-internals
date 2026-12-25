@@ -148,14 +148,14 @@ void TestSnapshotVisibilityMatrix() {
     r11.xmax = 5;
     assert(!snapshot.IsVisible(r11, reader_xid, state_lookup) && "Self-created and deleted must be invisible!");
 
-    std::cout << "  ✓ All 11 PostgreSQL MVCC visibility cases verified with flying colors!" << std::endl;
+    std::cout << "  ✓ All 11 PostgreSQL MVCC visibility cases verified!" << std::endl;
 }
 
 // ============================================================================
-// Milestone 3: Non-Blocking Reads with Concurrent Writers
+// Milestone 3: Snapshot Reads with an Interleaved Writer (single thread)
 // ============================================================================
 void TestNonBlockingReadsConcurrentWriters() {
-    std::cout << "\n=== [Milestone 3] Non-Blocking Reads with Concurrent Writers ===" << std::endl;
+    std::cout << "\n=== [Milestone 3] Snapshot Reads with an Interleaved Writer (single thread) ===" << std::endl;
     const std::string db_name = "test_mvcc_readers_writers.db";
     CleanUpDb(db_name);
 
@@ -231,18 +231,17 @@ void TestNonBlockingReadsConcurrentWriters() {
     assert(visible_rows == 100 && "Reader must observe exactly 100 rows!");
     assert(observed_ids.size() == 100 && "All 100 original rows must be intact!");
     std::cout << "  • Reader observed exactly 100 original rows with original balances!" << std::endl;
-    std::cout << "  • Zero shared read locks acquired; zero lock contention!" << std::endl;
 
     txn_mgr.Commit(t_read);
     CleanUpDb(db_name);
-    std::cout << "  ✓ Milestone 3 (Non-Blocking Reads with Concurrent Writers) passed!" << std::endl;
+    std::cout << "  ✓ Milestone 3 (Snapshot Reads with an Interleaved Writer (single thread)) passed!" << std::endl;
 }
 
 // ============================================================================
-// Milestone 4: Write-Write Conflict Detection (First-Committer-Wins)
+// Milestone 4: Write-Write Conflict Detection (First-Updater-Wins)
 // ============================================================================
 void TestWriteWriteConflict() {
-    std::cout << "\n=== [Milestone 4] Write-Write Conflict Detection (First-Committer-Wins) ===" << std::endl;
+    std::cout << "\n=== [Milestone 4] Write-Write Conflict Detection (First-Updater-Wins) ===" << std::endl;
     const std::string db_name = "test_mvcc_conflicts.db";
     CleanUpDb(db_name);
 
@@ -277,7 +276,7 @@ void TestWriteWriteConflict() {
     UserRow update_b(42, "Alice", 700.0);
     RID new_rid_b;
     bool b_ok = mvcc_heap.Update(t_b, target_rid, update_b, &new_rid_b);
-    assert(!b_ok && "T_B update MUST fail with Write-Write Conflict (First-Committer-Wins)!");
+    assert(!b_ok && "T_B update MUST fail with Write-Write Conflict (First-Updater-Wins)!");
     std::cout << "  • Write-Write Conflict detected! T_B aborted to prevent lost update." << std::endl;
 
     txn_mgr.Abort(t_b);
@@ -304,7 +303,7 @@ int main(int argc, char **argv) {
     }
 
     std::cout << "=================================================================" << std::endl;
-    std::cout << "DBMS CONCURRENCY SUITE: MVCC Snapshot Isolation & Non-Blocking Reads" << std::endl;
+    std::cout << "DBMS CONCURRENCY SUITE: MVCC Snapshot Isolation" << std::endl;
     if (test_num > 0) {
         std::cout << "Running Milestone Test #" << test_num << std::endl;
     }

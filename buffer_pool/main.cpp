@@ -283,7 +283,7 @@ int main() {
     TestIOUringManagerAsyncOperations();
 
     std::cout << "\n========================================" << std::endl;
-    std::cout << "       ALL TESTS PASSED WITH 100%!      " << std::endl;
+    std::cout << "       ALL TESTS PASSED      " << std::endl;
     std::cout << "========================================" << std::endl;
 
     return 0;

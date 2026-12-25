@@ -35,7 +35,7 @@ struct ATTEntry {
 /**
  * ARIES Recovery Engine (CMU 15-445 Lecture #22 & Mohan et al. 1992).
  *
- * Implements the landmark 3-phase ARIES recovery algorithm:
+ * Implements the 3-phase ARIES recovery algorithm:
  *   1. Analysis Phase: Scans log forward, reconstructs ATT and DPT (with
  * recLSN), identifies loser transactions, and determines min_recLSN.
  *   2. Redo Phase (Repeating History): Scans forward from min_recLSN with

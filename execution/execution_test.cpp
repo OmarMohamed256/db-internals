@@ -346,7 +346,7 @@ int main(int argc, char **argv) {
     if (test_num == 0 || test_num == 4) TestHashJoinBenchmark();
 
     std::cout << "\n=================================================================" << std::endl;
-    std::cout << "ALL EXECUTION TESTS PASSED WITH FLYING COLORS!" << std::endl;
+    std::cout << "ALL EXECUTION TESTS PASSED!" << std::endl;
     std::cout << "=================================================================" << std::endl;
     return 0;
 }

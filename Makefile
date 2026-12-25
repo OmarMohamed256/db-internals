@@ -1,5 +1,5 @@
 # Root Makefile for AetherDB / DBMS Internals Engine
-# Orchestrates building and testing across all engine submodules.
+# Builds and tests each module. server/ is unfinished and not part of test-all.
 
 .PHONY: all test test-all test-storage test-btree test-exec test-opt test-concurrency test-recovery clean help
 
@@ -49,15 +49,16 @@ clean:
 
 help:
 	@echo "================================================================="
-	@echo "AetherDB: Production-Grade Disk-Oriented Relational Engine (C++17)"
+	@echo "AetherDB: a personal database learning project (C++17)"
 	@echo "================================================================="
 	@echo "Available targets:"
-	@echo "  make test-all         - Run all test suites across the entire engine (ASan)"
-	@echo "  make test-storage     - TableHeap & Slotted-Page PageGuards"
-	@echo "  make test-btree       - Concurrent B+ Tree with Optimistic Lock Coupling"
-	@echo "  make test-exec        - Volcano Query Execution Engine (Joins, Aggs, Scans)"
-	@echo "  make test-opt         - Selinger System-R Cost-Based Optimizer (DP Joins)"
-	@echo "  make test-concurrency - Multi-Version Concurrency Control (MVCC) & 2PL"
-	@echo "  make test-recovery    - Write-Ahead Logging & 3-Phase ARIES Crash Recovery"
+	@echo "  make test-all         - Run the six test suites below with AddressSanitizer"
+	@echo "  make test-storage     - Table heap, slotted pages and page guards"
+	@echo "  make test-btree       - B+ tree, plus in-memory prototypes"
+	@echo "  make test-exec        - Scans, filter, limit and joins"
+	@echo "  make test-opt         - Cost model, filter pushdown and join ordering"
+	@echo "  make test-concurrency - MVCC snapshot visibility and write conflicts"
+	@echo "  make test-recovery    - Write-ahead log and ARIES-style recovery"
+	@echo "  make test-server      - Unfinished SQL server; currently fails, not in test-all"
 	@echo "  make clean            - Remove all compiled binaries and test database files"
 	@echo "================================================================="

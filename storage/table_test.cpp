@@ -340,7 +340,7 @@ void TestTableHeapBPlusTreeHookup() {
     assert(!table_heap->GetTuple(target_rids[0], &deleted_check));
 
     CleanUpDb(db_name);
-    std::cout << "  ✓ B+ Tree Primary Index Hookup verified with flying colors!" << std::endl;
+    std::cout << "  ✓ B+ Tree Primary Index Hookup verified!" << std::endl;
 }
 
 int main(int argc, char **argv) {

@@ -14,7 +14,7 @@ using IOCompletionCallback = std::function<void(bool success)>;
  * @brief Manages asynchronous disk I/O operations using the Linux io_uring
  * interface.
  *
- * Provides high-performance, non-blocking page-level read and write
+ * Provides asynchronous page-level read and write
  * capabilities, mapping asynchronous requests to completion callbacks using an
  * event loop model.
  */

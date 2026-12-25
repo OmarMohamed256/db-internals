@@ -21,7 +21,7 @@ static constexpr size_t LOG_BUFFER_SIZE = 64 * 1024; // 64 KB double-buffers
  * LogManager coordinates sequential append-only Write-Ahead Logging (WAL)
  * and durable disk synchronization under Group Commit.
  *
- * Mechanical Sympathy & Natural Batching:
+ * Batching:
  * - CPU memory writes execute in nanoseconds; disk fsync takes 50-200
  * microseconds.
  * - Under concurrent commits, instead of every thread stalling disk queues with
@@ -112,7 +112,7 @@ public:
 
 private:
   /**
-   * Internal flush routine executed by the Leader under Mechanical Sympathy.
+   * Internal flush routine executed by the Leader.
    * Swaps double-buffers, releases lock during slow disk I/O, then notifies
    * followers.
    */

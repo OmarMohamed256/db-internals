@@ -6,7 +6,7 @@
 #include <cassert>
 
 // ============================================================================
-// TableHeap Implementation (Student Skeleton)
+// TableHeap Implementation
 // ============================================================================
 
 TableHeap::TableHeap(BufferPoolManager *bpm) : bpm_(bpm) {
@@ -140,7 +140,7 @@ size_t TableHeap::GetTotalRowCount() {
 }
 
 // ============================================================================
-// TableIterator Implementation (Student Skeleton)
+// TableIterator Implementation
 // ============================================================================
 
 TableIterator::TableIterator(TableHeap *table_heap, RID rid)

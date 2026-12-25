@@ -91,10 +91,10 @@ void TestLogRecordSerialization() {
 }
 
 // ============================================================================
-// Milestone 2: Mechanical Sympathy Group Commit & Natural Batching
+// Milestone 2: Group Commit & Batching
 // ============================================================================
-void TestMechanicalSympathyGroupCommit() {
-    std::cout << "\n=== [Milestone 2] Mechanical Sympathy Group Commit & Natural Batching ===" << std::endl;
+void TestGroupCommit() {
+    std::cout << "\n=== [Milestone 2] Group Commit & Batching ===" << std::endl;
     const std::string wal_name = "test_group_commit.wal";
     std::remove(wal_name.c_str());
 
@@ -136,7 +136,7 @@ void TestMechanicalSympathyGroupCommit() {
 
         std::cout << "  • Total Commits:        " << total_txns << std::endl;
         std::cout << "  • Physical Disk Flushes:" << total_flushes << " (fsync calls)" << std::endl;
-        std::cout << "  • Natural Batch Factor: " << avg_batch_size << " txns/flush (Mechanical Sympathy!)" << std::endl;
+        std::cout << "  • Natural Batch Factor: " << avg_batch_size << " txns/flush" << std::endl;
         std::cout << "  • Elapsed Time:         " << elapsed_ms << " ms" << std::endl;
         std::cout << "  • Commit Throughput:    " << static_cast<int>(throughput) << " txns/sec" << std::endl;
 
@@ -146,14 +146,14 @@ void TestMechanicalSympathyGroupCommit() {
     }
 
     std::remove(wal_name.c_str());
-    std::cout << "  ✓ Milestone 2 (Mechanical Sympathy Group Commit) passed!" << std::endl;
+    std::cout << "  ✓ Milestone 2 (Group Commit) passed!" << std::endl;
 }
 
 // ============================================================================
-// Milestone 3: The Cardinal WAL Flush Invariant
+// Milestone 3: WAL-Before-Data Rule (LSN comparison only; the buffer pool does not enforce it)
 // ============================================================================
-void TestCardinalWALInvariant() {
-    std::cout << "\n=== [Milestone 3] The Cardinal WAL Flush Invariant ===" << std::endl;
+void TestWALRuleComparison() {
+    std::cout << "\n=== [Milestone 3] WAL-Before-Data Rule (LSN comparison only; the buffer pool does not enforce it) ===" << std::endl;
     const std::string wal_name = "test_invariant.wal";
     std::remove(wal_name.c_str());
 
@@ -168,7 +168,7 @@ void TestCardinalWALInvariant() {
     // INVARIANT CHECK: Can page hit disk?
     bool can_flush_page = (page_lsn <= static_cast<uint64_t>(log_mgr.GetFlushedLSN()));
     assert(!can_flush_page && "DIRTY PAGE CANNOT HIT DISK BEFORE WAL RECORD FLUSHES!");
-    std::cout << "  • Invariant enforced: page_lsn (50) > flushed_lsn (0) -> Disk write BLOCKED." << std::endl;
+    std::cout << "  • page_lsn (50) > flushed_lsn (0) -> a page write would be unsafe." << std::endl;
 
     // 2. Transaction appends records up to LSN 50 and flushes WAL
     for (int i = 1; i <= 50; ++i) {
@@ -181,11 +181,11 @@ void TestCardinalWALInvariant() {
     // 3. Now verify invariant permits page flush
     can_flush_page = (page_lsn <= static_cast<uint64_t>(log_mgr.GetFlushedLSN()));
     assert(can_flush_page && "WAL record is durable; page is now safe to write to disk!");
-    std::cout << "  • Invariant satisfied: page_lsn (50) <= flushed_lsn ("
-              << log_mgr.GetFlushedLSN() << ") -> Disk write PERMITTED." << std::endl;
+    std::cout << "  • page_lsn (50) <= flushed_lsn ("
+              << log_mgr.GetFlushedLSN() << ") -> a page write would be safe." << std::endl;
 
     std::remove(wal_name.c_str());
-    std::cout << "  ✓ Milestone 3 (Cardinal WAL Invariant) passed!" << std::endl;
+    std::cout << "  ✓ Milestone 3 (WAL-Before-Data Comparison) passed!" << std::endl;
 }
 
 // ============================================================================
@@ -260,7 +260,7 @@ void TestCrashRecoveryRedoReplay() {
         // Flushes WAL up to T2's updates, but T2 never committed!
         log_mgr.Flush(prev_l2);
 
-        std::cout << "  • SIMULATING PROCESS CRASH (SIGKILL): T1 committed, T2 dirty uncommitted!" << std::endl;
+        std::cout << "  • Simulated crash (objects destroyed without flushing pages): T1 committed, T2 dirty uncommitted!" << std::endl;
     }
 
     // ------------------------------------------------------------------------
@@ -315,7 +315,7 @@ void TestCrashRecoveryRedoReplay() {
     }
 
     CleanUpFiles(db_name, wal_name);
-    std::cout << "  ✓ Milestone 4 (3-Phase ARIES Recovery) passed with flying colors!" << std::endl;
+    std::cout << "  ✓ Milestone 4 (3-Phase ARIES Recovery) passed!" << std::endl;
 }
 
 // ============================================================================
@@ -444,7 +444,7 @@ void TestFuzzyCheckpointRecovery() {
 
         log_mgr.Flush(prev_l7);
 
-        std::cout << "  • SIMULATING PROCESS CRASH!" << std::endl;
+        std::cout << "  • Simulated crash (objects destroyed without flushing pages)" << std::endl;
     }
 
     // ------------------------------------------------------------------------
@@ -511,11 +511,11 @@ void TestFuzzyCheckpointRecovery() {
             assert(std::string(r.name) == ("User_" + std::to_string(i)));
         }
 
-        std::cout << "  • Verification: Database state 100% consistent with bounded scan!" << std::endl;
+        std::cout << "  • Verification: all rows have the expected values." << std::endl;
     }
 
     CleanUpFiles(db_name, wal_name, meta_name);
-    std::cout << "  ✓ Milestone 5 (ARIES Fuzzy Checkpointing) passed with flying colors!" << std::endl;
+    std::cout << "  ✓ Milestone 5 (ARIES Fuzzy Checkpointing) passed!" << std::endl;
 }
 
 // ============================================================================
@@ -535,13 +535,13 @@ int main(int argc, char **argv) {
     std::cout << "=================================================================" << std::endl;
 
     if (test_num == 0 || test_num == 1) TestLogRecordSerialization();
-    if (test_num == 0 || test_num == 2) TestMechanicalSympathyGroupCommit();
-    if (test_num == 0 || test_num == 3) TestCardinalWALInvariant();
+    if (test_num == 0 || test_num == 2) TestGroupCommit();
+    if (test_num == 0 || test_num == 3) TestWALRuleComparison();
     if (test_num == 0 || test_num == 4) TestCrashRecoveryRedoReplay();
     if (test_num == 0 || test_num == 5) TestFuzzyCheckpointRecovery();
 
     std::cout << "\n=================================================================" << std::endl;
-    std::cout << "ALL RECOVERY TESTS COMPLETED WITH FLYING COLORS!" << std::endl;
+    std::cout << "ALL RECOVERY TESTS COMPLETED!" << std::endl;
     std::cout << "=================================================================" << std::endl;
     return 0;
 }

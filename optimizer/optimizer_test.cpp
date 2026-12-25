@@ -150,14 +150,14 @@ void TestDynamicProgrammingJoinOrdering() {
 }
 
 // ============================================================================
-// Milestone 4: Physical Join Operator Selection (HashJoin vs NestedLoopJoin)
+// Milestone 4: Two-Table Hash Join Plan (the DP only considers hash joins)
 // ============================================================================
 void TestPhysicalJoinSelection() {
-    std::cout << "\n=== [Milestone 4] Physical Join Selection in DP ===" << std::endl;
+    std::cout << "\n=== [Milestone 4] Two-Table Hash Join Plan ===" << std::endl;
 
     SelingerOptimizer optimizer;
 
-    // Case 1: Large relations (1,000 x 10,000) -> Hash Join must beat Nested Loop Join
+    // Case 1: 1,000 x 10,000 rows
     TableStats t1("large_a", 1000, 25);
     TableStats t2("large_b", 10000, 200);
     optimizer.RegisterTable(t1);
@@ -169,10 +169,10 @@ void TestPhysicalJoinSelection() {
     auto plan = optimizer.OptimizeJoinOrderDP(tables, edges);
     assert(plan != nullptr);
     assert(plan->GetType() == PlanNodeType::HASH_JOIN &&
-           "Large table join MUST choose HashJoin over quadratic NestedLoopJoin!");
-    std::cout << "  • Large join correctly chose: " << plan->ToString() << std::endl;
+           "Two-table join must produce a HashJoin!");
+    std::cout << "  • Plan: " << plan->ToString() << std::endl;
 
-    std::cout << "  ✓ Milestone 4 (Physical Join Selection) passed!" << std::endl;
+    std::cout << "  ✓ Milestone 4 (Two-Table Hash Join Plan) passed!" << std::endl;
 }
 
 // ============================================================================
