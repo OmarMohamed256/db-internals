@@ -4,12 +4,14 @@
 !*_test.cpp
 bpm_benchmark
 buffer_pool_test
-legacy/network_prototype/server
-legacy/network_prototype/stress_test
-legacy/network_prototype/threaded_server
-legacy/network_prototype/threads
 server/aether_cli
 server/aether_server
+
+# Editor settings
+.vscode/
+
+# Leftover local binaries from the removed legacy/ prototype
+legacy/
 
 # Runtime database files
 *.db
