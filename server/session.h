@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "../btree/b_plus_tree.h"
-#include "../buffer_pool_manager_skeleton/buffer_pool_manager.h"
+#include "../buffer_pool/buffer_pool_manager.h"
 #include "../concurrency/transaction_manager.h"
 #include "../execution/filter_executor.h"
 #include "../execution/seq_scan_executor.h"

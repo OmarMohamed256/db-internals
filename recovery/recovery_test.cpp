@@ -11,11 +11,11 @@
 #include "log_manager.h"
 #include "log_record.h"
 #include "recovery_engine.h"
-#include "../buffer_pool_manager_skeleton/async_disk_manager.cpp"
-#include "../buffer_pool_manager_skeleton/buffer_pool_manager.cpp"
-#include "../buffer_pool_manager_skeleton/disk_manager.cpp"
-#include "../buffer_pool_manager_skeleton/io_uring_manager.cpp"
-#include "../buffer_pool_manager_skeleton/lru_k_replacer.cpp"
+#include "../buffer_pool/async_disk_manager.cpp"
+#include "../buffer_pool/buffer_pool_manager.cpp"
+#include "../buffer_pool/disk_manager.cpp"
+#include "../buffer_pool/io_uring_manager.cpp"
+#include "../buffer_pool/lru_k_replacer.cpp"
 #include "../storage/table_heap.cpp"
 
 static void CleanUpFiles(const std::string &db_name, const std::string &wal_name, const std::string &meta_name = "") {

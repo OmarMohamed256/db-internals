@@ -14,8 +14,8 @@
 #include <chrono>
 
 #include "b_plus_tree.h"
-#include "../buffer_pool_manager_skeleton/async_disk_manager.h"
-#include "../buffer_pool_manager_skeleton/lru_k_replacer.h"
+#include "../buffer_pool/async_disk_manager.h"
+#include "../buffer_pool/lru_k_replacer.h"
 
 void CleanUpTestDb(const std::string &db_name) {
     std::remove(db_name.c_str());

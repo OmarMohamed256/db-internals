@@ -21,9 +21,9 @@
 #include "../storage/user_row.h"
 #include "../storage/table_heap.h"
 #include "../btree/b_plus_tree.h"
-#include "../buffer_pool_manager_skeleton/async_disk_manager.h"
-#include "../buffer_pool_manager_skeleton/lru_k_replacer.h"
-#include "../buffer_pool_manager_skeleton/buffer_pool_manager.h"
+#include "../buffer_pool/async_disk_manager.h"
+#include "../buffer_pool/lru_k_replacer.h"
+#include "../buffer_pool/buffer_pool_manager.h"
 
 static void CleanUpDb(const std::string &db_name) {
     std::remove(db_name.c_str());

@@ -2,7 +2,7 @@
 
 #include <utility>
 #include "b_plus_tree_leaf_page.h"
-#include "../buffer_pool_manager_skeleton/buffer_pool_manager.h"
+#include "../buffer_pool/buffer_pool_manager.h"
 
 /**
  * BPlusTreeIterator provides sequential range scan traversal over leaf pages.

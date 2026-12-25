@@ -1,17 +1,17 @@
 CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -g -fsanitize=address -O2
-INCLUDES := -I. -I../storage -I../btree -I../buffer_pool_manager_skeleton
+INCLUDES := -I. -I../storage -I../btree -I../buffer_pool
 LIBS     := -luring -pthread
 
-BPM_SRCS := ../buffer_pool_manager_skeleton/async_disk_manager.cpp \
-            ../buffer_pool_manager_skeleton/buffer_pool_manager.cpp \
-            ../buffer_pool_manager_skeleton/disk_manager.cpp \
-            ../buffer_pool_manager_skeleton/io_uring_manager.cpp \
-            ../buffer_pool_manager_skeleton/lru_k_replacer.cpp
+BPM_SRCS := ../buffer_pool/async_disk_manager.cpp \
+            ../buffer_pool/buffer_pool_manager.cpp \
+            ../buffer_pool/disk_manager.cpp \
+            ../buffer_pool/io_uring_manager.cpp \
+            ../buffer_pool/lru_k_replacer.cpp
 
 STORAGE_SRCS := ../storage/table_heap.cpp
 
-HDRS    := $(wildcard *.h) $(wildcard ../storage/*.h) $(wildcard ../btree/*.h) $(wildcard ../buffer_pool_manager_skeleton/*.h)
+HDRS    := $(wildcard *.h) $(wildcard ../storage/*.h) $(wildcard ../btree/*.h) $(wildcard ../buffer_pool/*.h)
 SRCS     := execution_test.cpp $(STORAGE_SRCS) $(BPM_SRCS)
 TARGET   := execution_test
 

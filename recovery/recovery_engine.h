@@ -13,7 +13,7 @@
 #include <unordered_set>
 #include <vector>
 
-#include "../buffer_pool_manager_skeleton/buffer_pool_manager.h"
+#include "../buffer_pool/buffer_pool_manager.h"
 #include "../storage/table_page.h"
 #include "log_manager.h"
 #include "log_record.h"

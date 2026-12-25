@@ -7,7 +7,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "../buffer_pool_manager_skeleton/page.h"
+#include "../buffer_pool/page.h"
 #include "../storage/user_row.h"
 
 using lsn_t = int64_t;

@@ -2,7 +2,7 @@
 
 #include <cstdint>
 #include <string>
-#include "../buffer_pool_manager_skeleton/page.h"
+#include "../buffer_pool/page.h"
 
 /**
  * BPlusTreePageType distinguishes between internal routing nodes

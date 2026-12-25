@@ -1,6 +1,6 @@
 CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -g -fsanitize=address -O2
-INCLUDES := -I. -I../storage -I../btree -I../execution -I../buffer_pool_manager_skeleton
+INCLUDES := -I. -I../storage -I../btree -I../execution -I../buffer_pool
 LIBS     := -pthread
 
 HDRS     := $(wildcard *.h)

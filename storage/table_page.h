@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../buffer_pool_manager_skeleton/page.h"
+#include "../buffer_pool/page.h"
 #include "rid.h"
 #include "user_row.h"
 #include <cstddef>

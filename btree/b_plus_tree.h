@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "../buffer_pool_manager_skeleton/buffer_pool_manager.h"
+#include "../buffer_pool/buffer_pool_manager.h"
 #include "b_plus_tree_internal_page.h"
 #include "b_plus_tree_iterator.h"
 #include "b_plus_tree_leaf_page.h"

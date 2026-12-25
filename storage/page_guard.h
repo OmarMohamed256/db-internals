@@ -1,8 +1,8 @@
 #pragma once
 
 #include <utility>
-#include "../buffer_pool_manager_skeleton/buffer_pool_manager.h"
-#include "../buffer_pool_manager_skeleton/page.h"
+#include "../buffer_pool/buffer_pool_manager.h"
+#include "../buffer_pool/page.h"
 
 class ReadPageGuard;
 class WritePageGuard;

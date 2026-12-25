@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../buffer_pool_manager_skeleton/buffer_pool_manager.h"
+#include "../buffer_pool/buffer_pool_manager.h"
 #include "page_guard.h"
 #include "rid.h"
 #include "table_iterator.h"

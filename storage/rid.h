@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <sstream>
 #include <string>
-#include "../buffer_pool_manager_skeleton/page.h"
+#include "../buffer_pool/page.h"
 
 /**
  * RID (Record Identifier) uniquely identifies the physical location

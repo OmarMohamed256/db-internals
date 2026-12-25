@@ -1,17 +1,17 @@
 CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -g -fsanitize=address -O0
-INCLUDES := -I. -I../buffer_pool_manager_skeleton -I../btree
+INCLUDES := -I. -I../buffer_pool -I../btree
 LIBS     := -luring -pthread
 
-BPM_SRCS := ../buffer_pool_manager_skeleton/async_disk_manager.cpp \
-            ../buffer_pool_manager_skeleton/buffer_pool_manager.cpp \
-            ../buffer_pool_manager_skeleton/disk_manager.cpp \
-            ../buffer_pool_manager_skeleton/io_uring_manager.cpp \
-            ../buffer_pool_manager_skeleton/lru_k_replacer.cpp
+BPM_SRCS := ../buffer_pool/async_disk_manager.cpp \
+            ../buffer_pool/buffer_pool_manager.cpp \
+            ../buffer_pool/disk_manager.cpp \
+            ../buffer_pool/io_uring_manager.cpp \
+            ../buffer_pool/lru_k_replacer.cpp
 
 STORAGE_SRCS := table_heap.cpp
 
-HDRS    := $(wildcard *.h) $(wildcard ../buffer_pool_manager_skeleton/*.h) $(wildcard ../btree/*.h)
+HDRS    := $(wildcard *.h) $(wildcard ../buffer_pool/*.h) $(wildcard ../btree/*.h)
 SRCS     := table_test.cpp $(STORAGE_SRCS) $(BPM_SRCS)
 TARGET   := table_test
 

@@ -27,7 +27,7 @@ flowchart TD
 
 ## Core Subsystems & Technical Invariants
 
-### 1. Storage & Asynchronous Buffer Management (`storage/`, `buffer_pool_manager_skeleton/`)
+### 1. Storage & Asynchronous Buffer Management (`storage/`, `buffer_pool/`)
 * **Linux `io_uring` + `O_DIRECT`**: Disk I/O completely bypasses Linux kernel page caches using direct kernel submission/completion queues (`io_uring_enter`), achieving high NVMe concurrency without kernel context switch penalties.
 * **Slotted-Page Frame Layout (`TablePage`)**: 4096-byte hardware-aligned frames with a 32-byte physical header, 64-bit WAL LSN, downward-growing slot directory, upward-growing tuple storage, and tombstone slot reuse.
 * **RAII PageGuards**: `ReadPageGuard` and `WritePageGuard` encapsulate page frame latching (`pthread_rwlock`) and buffer pool pin counts, preventing page leaks and deadlocks via scope-bound RAII semantics.
@@ -87,7 +87,7 @@ flowchart TD
 
 ```text
 db-internals/
-├── buffer_pool_manager_skeleton/ # Linux io_uring asynchronous disk & buffer pool
+├── buffer_pool/ # Linux io_uring asynchronous disk & buffer pool
 ├── storage/                      # Slotted-page TablePage, TableHeap, RAII PageGuards
 ├── btree/                        # Concurrent B+ Tree with optimistic lock coupling
 ├── execution/                    # Volcano query execution engine (Joins, Aggs, Scans)
