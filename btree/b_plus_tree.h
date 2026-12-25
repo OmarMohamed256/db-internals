@@ -74,7 +74,6 @@ public:
     // read latched leaf
     Page *leaf_page = FindLeafPage(key);
     if (leaf_page == nullptr) {
-      leaf_page->RUnlatch();
       return false;
     }
     auto *leaf = reinterpret_cast<LeafPage *>(leaf_page->GetData());
