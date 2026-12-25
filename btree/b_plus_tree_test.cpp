@@ -449,7 +449,7 @@ void TestMilestone7ConcurrentReaders() {
 }
 
 void TestMilestone8ConcurrentWriters() {
-    std::cout << "\n=== [Milestone 8 Test] Concurrent Writers & Readers (Latch Crabbing) ===" << std::endl;
+    std::cout << "\n=== [Milestone 8 Test] Reader & Writer Threads (serialized by an external lock) ===" << std::endl;
     const std::string db_file = "btree_test8.db";
     CleanUpTestDb(db_file);
 
@@ -541,12 +541,13 @@ void TestMilestone8ConcurrentWriters() {
     }
 
     std::cout << "-> Milestone 8 Passed: Verified " << oracle.size() 
-              << " keys across concurrent reader and writer threads without lost updates!" << std::endl;
+              << " keys; the test wraps the tree in one shared_mutex, so writes never overlap." << std::endl;
     CleanUpTestDb(db_file);
 }
 
-void TestMilestone9BLinkDecoupledSplits() {
-    std::cout << "\n=== [Milestone 9 Test] Lehman-Yao B-link Decoupled Splits ===" << std::endl;
+// Prototype: exercises structs defined inside this function, not BPlusTree.
+void TestPrototypeBLinkSplit() {
+    std::cout << "\n=== [Prototype 9, not part of BPlusTree] B-link split with right links ===" << std::endl;
     
     constexpr int CAP = 4;
     struct BLinkNode {
@@ -665,11 +666,12 @@ void TestMilestone9BLinkDecoupledSplits() {
     for (auto &r : readers) r.join();
     assert(reader_ok.load());
 
-    std::cout << "-> Milestone 9 Passed: Lehman-Yao B-link high-key right-link traversal verified!" << std::endl;
+    std::cout << "-> Prototype 9 Passed: in-memory right-link traversal works." << std::endl;
 }
 
-void TestMilestone10GhostRecords() {
-    std::cout << "\n=== [Milestone 10 Test] Ghost Records for O(1) Deletions & Compaction ===" << std::endl;
+// Prototype: exercises structs defined inside this function, not BPlusTree.
+void TestPrototypeGhostRecords() {
+    std::cout << "\n=== [Prototype 10, not part of BPlusTree] Ghost-record deletes and compaction ===" << std::endl;
 
     constexpr int CAPACITY = 8;
     struct GhostSlot {
@@ -794,11 +796,12 @@ void TestMilestone10GhostRecords() {
     }
     assert(page.live_count == 8 && page.total_count == 8);
 
-    std::cout << "-> Milestone 10 Passed: Ghost record tombstones, slot reuse, and compaction passed!" << std::endl;
+    std::cout << "-> Prototype 10 Passed: in-memory ghost slots, slot reuse and compaction work." << std::endl;
 }
 
-void TestMilestone11PhysiologicalLoggingAndRecovery() {
-    std::cout << "\n=== [Milestone 11 Test] Physiological Logging & ARIES Crash Recovery ===" << std::endl;
+// Prototype: exercises structs defined inside this function, not BPlusTree.
+void TestPrototypeLeafLoggingAndRecovery() {
+    std::cout << "\n=== [Prototype 11, not part of BPlusTree] In-memory leaf logging and recovery ===" << std::endl;
 
     enum class LogRecordType { LOG_INSERT, LOG_GHOST_DELETE, LOG_CLR, LOG_COMMIT };
 
@@ -909,11 +912,12 @@ void TestMilestone11PhysiologicalLoggingAndRecovery() {
     assert(disk_page.ghost_slots.count(40) == 1);
     assert(disk_page.ghost_slots.count(50) == 1);
 
-    std::cout << "-> Milestone 11 Passed: Physiological logging and ARIES 3-pass crash recovery verified!" << std::endl;
+    std::cout << "-> Prototype 11 Passed: in-memory redo/undo gives the expected keys." << std::endl;
 }
 
-void TestMilestone12OptimisticSplittingAndSelfHealing() {
-    std::cout << "\n=== [Milestone 12 Test] Optimistic Splitting & Resilient Recovery ===" << std::endl;
+// Prototype: exercises structs defined inside this function, not BPlusTree.
+void TestPrototypeSelfHealingSplit() {
+    std::cout << "\n=== [Prototype 12, not part of BPlusTree] Repairing a half-finished split ===" << std::endl;
 
     // Simulate 2-level structure: Parent Router (Page 10), Leaf A (Page 1), Sibling Leaf B (Page 2)
     struct SelfHealingTree {
@@ -1022,7 +1026,7 @@ void TestMilestone12OptimisticSplittingAndSelfHealing() {
     assert(tree.parent.Route(40) == 2); // Parent routes directly to Page 2!
     assert(tree.GetValue(40, &val) && val == 400);
 
-    std::cout << "-> Milestone 12 Passed: Mid-split crash survived & self-healing parent router repaired!" << std::endl;
+    std::cout << "-> Prototype 12 Passed: in-memory parent repair works." << std::endl;
 }
 
 int main(int argc, char **argv) {
@@ -1065,19 +1069,19 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (target == "9" || target == "m9") {
-        TestMilestone9BLinkDecoupledSplits();
+        TestPrototypeBLinkSplit();
         return 0;
     }
     if (target == "10" || target == "m10") {
-        TestMilestone10GhostRecords();
+        TestPrototypeGhostRecords();
         return 0;
     }
     if (target == "11" || target == "m11") {
-        TestMilestone11PhysiologicalLoggingAndRecovery();
+        TestPrototypeLeafLoggingAndRecovery();
         return 0;
     }
     if (target == "12" || target == "m12") {
-        TestMilestone12OptimisticSplittingAndSelfHealing();
+        TestPrototypeSelfHealingSplit();
         return 0;
     }
 
@@ -1090,13 +1094,13 @@ int main(int argc, char **argv) {
     TestDeletionsAndUnderflow();
     TestMilestone7ConcurrentReaders();
     TestMilestone8ConcurrentWriters();
-    TestMilestone9BLinkDecoupledSplits();
-    TestMilestone10GhostRecords();
-    TestMilestone11PhysiologicalLoggingAndRecovery();
-    TestMilestone12OptimisticSplittingAndSelfHealing();
+    TestPrototypeBLinkSplit();
+    TestPrototypeGhostRecords();
+    TestPrototypeLeafLoggingAndRecovery();
+    TestPrototypeSelfHealingSplit();
 
     std::cout << "\n========================================" << std::endl;
-    std::cout << "    ALL B+ TREE TESTS PASSED (100%)!    " << std::endl;
+    std::cout << "         ALL B+ TREE TESTS PASSED       " << std::endl;
     std::cout << "========================================" << std::endl;
 
     return 0;
